@@ -1,0 +1,27 @@
+# Python caches & environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Auto-generated local-path MuJoCo XMLs (rebuilt at runtime from local robot URDF/MJCF)
+sim/*.xml
+
+# Runtime real-robot debug shots & transient artifacts
+results/real_eval/shots/
+results/real_eval/rse_calib_verify.jpg
+results/sim_views/
+results/step2_eval/smoke_*
+results/step2_hard_eval/hard_smoke*
+results/step2_hard_eval/key_frames/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+.vscode/
+.idea/

@@ -1,0 +1,121 @@
+{
+  "gl_backend": "osmesa",
+  "aligned_gemini2_xml": "<camera name=\"wrist\" pos=\"-0.07197 0.02380 0.04177\" quat=\"-0.14311 -0.69154 0.69500 0.13513\" fovy=\"49.03\"/>",
+  "resolution_wh": [
+    640,
+    480
+  ],
+  "fovy_deg": 49.03,
+  "duck_center_m": [
+    0.28,
+    0.0,
+    0.03
+  ],
+  "views": [
+    {
+      "name": "01_real_scan_pose",
+      "reachable": true,
+      "q_deg": [
+        0.0,
+        25.0,
+        -34.9,
+        0.0,
+        45.0,
+        0.0
+      ],
+      "j5_deg": 45.0,
+      "cam_to_duck_mm": 349.8,
+      "duck_pixels": 32966,
+      "raw_depth_min_mm": 308.3,
+      "raw_depth_median_mm": 388.9,
+      "valid_depth_coverage": 0.995,
+      "blind_ratio_on_duck": 0.0,
+      "depth_g2_median_mm": 389.4,
+      "depth_g2_p90_p10_mm": 320.3
+    },
+    {
+      "name": "02_nbv_left_d220_b20",
+      "reachable": true,
+      "q_deg": [
+        -44.9,
+        58.3,
+        -26.7,
+        45.2,
+        51.1,
+        -65.6
+      ],
+      "j5_deg": 51.1,
+      "cam_to_duck_mm": 217.0,
+      "duck_pixels": 11678,
+      "raw_depth_min_mm": 200.3,
+      "raw_depth_median_mm": 211.2,
+      "valid_depth_coverage": 0.988,
+      "blind_ratio_on_duck": 0.0,
+      "depth_g2_median_mm": 211.1,
+      "depth_g2_p90_p10_mm": 19.4
+    },
+    {
+      "name": "03_nbv_right_d220_b20",
+      "reachable": true,
+      "q_deg": [
+        25.9,
+        50.4,
+        -25.6,
+        -38.1,
+        45.6,
+        43.1
+      ],
+      "j5_deg": 45.6,
+      "cam_to_duck_mm": 216.0,
+      "duck_pixels": 20289,
+      "raw_depth_min_mm": 71.1,
+      "raw_depth_median_mm": 214.2,
+      "valid_depth_coverage": 0.989,
+      "blind_ratio_on_duck": 0.001,
+      "depth_g2_median_mm": 214.5,
+      "depth_g2_p90_p10_mm": 34.1
+    },
+    {
+      "name": "04_hover_80mm",
+      "reachable": true,
+      "q_deg": [
+        0.0,
+        91.9,
+        -59.0,
+        0.0,
+        62.1,
+        0.0
+      ],
+      "j5_deg": 62.1,
+      "cam_to_duck_mm": 159.5,
+      "duck_pixels": 57454,
+      "raw_depth_min_mm": 125.3,
+      "raw_depth_median_mm": 185.0,
+      "valid_depth_coverage": 0.995,
+      "blind_ratio_on_duck": 0.0,
+      "depth_g2_median_mm": 185.1,
+      "depth_g2_p90_p10_mm": 89.2
+    },
+    {
+      "name": "05_hover_50mm_near_blind",
+      "reachable": true,
+      "q_deg": [
+        0.0,
+        94.7,
+        -54.9,
+        0.0,
+        55.1,
+        0.0
+      ],
+      "j5_deg": 55.1,
+      "cam_to_duck_mm": 133.4,
+      "duck_pixels": 47008,
+      "raw_depth_min_mm": 98.1,
+      "raw_depth_median_mm": 132.6,
+      "valid_depth_coverage": 0.914,
+      "blind_ratio_on_duck": 0.078,
+      "depth_g2_median_mm": 135.4,
+      "depth_g2_p90_p10_mm": 79.0
+    }
+  ]
+}

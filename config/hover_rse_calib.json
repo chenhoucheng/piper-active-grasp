@@ -1,0 +1,30 @@
+{
+  "hover_z_m": 0.08,
+  "uv_ref_px": [
+    384.12,
+    254.49
+  ],
+  "J_flange_px_per_m": [
+    [
+      -176.503,
+      -2685.199
+    ],
+    [
+      2665.85,
+      -38.554
+    ]
+  ],
+  "calibrated_measured": true,
+  "source": "calibrate_hover_rse.py(manual_centered)",
+  "created_local": "2026-12-03 12:38:16",
+  "base_handeye_calib": "measured_20261016_640x480 (DH1)",
+  "analytic_uv_ref_px": [
+    405.2,
+    310.48
+  ],
+  "uv_shift_from_analytic_px": [
+    -21.08,
+    -56.0
+  ],
+  "nudge_mm": 12.0
+}

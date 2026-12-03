@@ -1,0 +1,41 @@
+{
+  "name": "handeye_measured_20261016_dh1",
+  "created_UTC": "2026-10-16T14:34:02+00:00",
+  "calibration_session_id": "measured_20261016_640x480",
+  "source_npz": "handeye_solution_20261016_measured.npz",
+  "parent_frame": "piper_sdk_fk_dh1_flange",
+  "dh_is_offset": 1,
+  "child_frame": "Gemini2_RGB_640x480_rectified",
+  "units": "m",
+  "n_poses": 13,
+  "grasp_validated": true,
+  "val_translation_rms_mm": 1.1674,
+  "val_translation_max_mm": 6.5255,
+  "table_z_m": 0.004378,
+  "T_flange_from_RGB": [
+    [
+      -0.002568250749207482,
+      0.9225675393672234,
+      0.385827084837231,
+      -0.07197404891334089
+    ],
+    [
+      -0.999924318678196,
+      -0.007011394598429227,
+      0.010109266132145439,
+      0.02380016149371674
+    ],
+    [
+      0.012031666718897327,
+      -0.3857719218031449,
+      0.9225157252558212,
+      0.04177116069301837
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ]
+}

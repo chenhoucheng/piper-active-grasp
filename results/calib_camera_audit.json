@@ -1,0 +1,299 @@
+{
+  "python": "3.10.12",
+  "versions": {
+    "mujoco": "3.4.0",
+    "opencv": "4.12.0",
+    "numpy": "2.2.6"
+  },
+  "paths": {
+    "piper_rl_exists": true,
+    "piper_mujoco_exists": true,
+    "sim_uou_exists": true
+  },
+  "calibrations": [
+    {
+      "file": "/home/ubuntu2204/piper_rl/duck_visual_calibration.npz",
+      "keys": [
+        "H_px2world",
+        "K",
+        "width",
+        "height",
+        "scan_joints_deg",
+        "scan_index",
+        "R_cam2gripper",
+        "t_cam2gripper",
+        "R_c2b_scan",
+        "t_c2b_scan",
+        "table_z_m",
+        "board_origin_base",
+        "he_origin_std_mm",
+        "he_origin_range_mm",
+        "he_rspread_deg",
+        "he_tspread_mm",
+        "scan_tilt_deg",
+        "scan_dist_m",
+        "scan_h_rmse_mm",
+        "raw_G_R",
+        "raw_G_t",
+        "raw_T_R",
+        "raw_T_t",
+        "raw_q_deg",
+        "n_dropped",
+        "n_alt_candidate",
+        "board_cols",
+        "board_rows",
+        "board_kind",
+        "square_m",
+        "marker_m",
+        "dict_name",
+        "aruco_id_start",
+        "n_marker",
+        "n_poses",
+        "n_recorded",
+        "joints_deg",
+        "grasp_validated",
+        "calibration_mode",
+        "source_solution",
+        "grasp_validation_kind"
+      ],
+      "width": 640.0,
+      "height": 480.0,
+      "n_poses": 13.0,
+      "table_z_m": 0.004378,
+      "he_origin_std_mm": 1.1674101516165436,
+      "he_origin_range_mm": 6.525451698426221,
+      "K": [
+        [
+          524.382,
+          0.0,
+          311.442
+        ],
+        [
+          0.0,
+          526.221,
+          237.656
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "scan_joints_deg": [
+        0.0,
+        24.96,
+        -34.93,
+        0.0,
+        44.95,
+        0.0
+      ],
+      "R_cam2gripper": [
+        [
+          -0.00257,
+          0.92257,
+          0.38583
+        ],
+        [
+          -0.99992,
+          -0.00701,
+          0.01011
+        ],
+        [
+          0.01203,
+          -0.38577,
+          0.92252
+        ]
+      ],
+      "t_cam2gripper_m": [
+        -0.07197,
+        0.0238,
+        0.04177
+      ],
+      "R_angle_deg": 92.49,
+      "cam_optical_z_in_flange": [
+        0.3858,
+        0.0101,
+        0.9225
+      ],
+      "optical_vs_flange_z_deg": 22.7
+    },
+    {
+      "file": "/home/ubuntu2204/piper_rl/real_calibration.npz",
+      "keys": [
+        "H_px2world",
+        "K",
+        "width",
+        "height",
+        "scan_joints_deg",
+        "scan_index",
+        "R_cam2gripper",
+        "t_cam2gripper",
+        "R_c2b_scan",
+        "t_c2b_scan",
+        "table_z_m",
+        "board_origin_base",
+        "he_origin_std_mm",
+        "he_origin_range_mm",
+        "he_rspread_deg",
+        "he_tspread_mm",
+        "scan_tilt_deg",
+        "scan_dist_m",
+        "scan_h_rmse_mm",
+        "raw_G_R",
+        "raw_G_t",
+        "raw_T_R",
+        "raw_T_t",
+        "raw_q_deg",
+        "n_dropped",
+        "n_alt_candidate",
+        "board_cols",
+        "board_rows",
+        "board_kind",
+        "square_m",
+        "marker_m",
+        "dict_name",
+        "aruco_id_start",
+        "n_marker",
+        "n_poses",
+        "n_recorded",
+        "joints_deg"
+      ],
+      "width": 640.0,
+      "height": 480.0,
+      "n_poses": 15.0,
+      "table_z_m": 0.004378,
+      "he_origin_std_mm": 13.124516081938827,
+      "he_origin_range_mm": 68.59207833109477,
+      "K": [
+        [
+          524.382,
+          0.0,
+          311.442
+        ],
+        [
+          0.0,
+          526.221,
+          237.656
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "scan_joints_deg": [
+        -3.85,
+        72.32,
+        -81.67,
+        3.14,
+        72.94,
+        -5.07
+      ],
+      "R_cam2gripper": [
+        [
+          -0.03391,
+          0.91423,
+          0.40378
+        ],
+        [
+          -0.99941,
+          -0.03299,
+          -0.00922
+        ],
+        [
+          0.00489,
+          -0.40386,
+          0.91481
+        ]
+      ],
+      "t_cam2gripper_m": [
+        -0.02377,
+        0.01119,
+        0.15449
+      ],
+      "R_angle_deg": 94.36,
+      "cam_optical_z_in_flange": [
+        0.4038,
+        -0.0092,
+        0.9148
+      ],
+      "optical_vs_flange_z_deg": 23.82
+    }
+  ],
+  "sim_wrist_camera": {
+    "xml_path": "/home/ubuntu2204/piper_mujoco/sim_uou/robots/piper/duck_scene.xml",
+    "fovy_deg": 65.0,
+    "R_cam_cv2link6": [
+      [
+        0.3412,
+        -0.0,
+        0.93999
+      ],
+      [
+        -0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -0.93999,
+        -0.0,
+        0.3412
+      ]
+    ],
+    "t_cam2link6_m": [
+      0.0,
+      -0.02,
+      0.1
+    ],
+    "cam_optical_z_in_link6": [
+      0.94,
+      0.0,
+      0.3412
+    ],
+    "optical_vs_link6_z_deg": 70.05,
+    "tcp_in_link6_m": [
+      0.0,
+      -0.0,
+      0.17
+    ],
+    "sim_joint_limits_deg": [
+      [
+        -150.0,
+        150.0
+      ],
+      [
+        0.0,
+        179.91
+      ],
+      [
+        -154.53,
+        0.0
+      ],
+      [
+        -104.97,
+        104.97
+      ],
+      [
+        -69.9,
+        69.9
+      ],
+      [
+        -179.91,
+        179.91
+      ]
+    ]
+  },
+  "sim_vs_real_comparison": {
+    "real_calib_file": "/home/ubuntu2204/piper_rl/duck_visual_calibration.npz",
+    "real_std_mm": 1.1674101516165436,
+    "real_range_mm": 6.525451698426221,
+    "rotation_diff_deg": 99.84,
+    "optical_axis_diff_deg": 47.36,
+    "translation_diff_mm": [
+      -72.0,
+      43.8,
+      -58.2
+    ],
+    "translation_norm_diff_mm": 102.4
+  }
+}

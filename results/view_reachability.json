@@ -1,0 +1,532 @@
+{
+  "mounts": [
+    {
+      "mount_name": "sim_wrist_piper_xml",
+      "db_reachability_pct": {
+        "d=180mm": {
+          "beta=0deg": 0.0,
+          "beta=10deg": 0.0,
+          "beta=20deg": 0.0,
+          "beta=30deg": 44.0,
+          "beta=40deg": 41.7
+        },
+        "d=220mm": {
+          "beta=0deg": 0.0,
+          "beta=10deg": 0.0,
+          "beta=20deg": 0.0,
+          "beta=30deg": 48.0,
+          "beta=40deg": 49.7
+        },
+        "d=260mm": {
+          "beta=0deg": 0.0,
+          "beta=10deg": 0.0,
+          "beta=20deg": 5.7,
+          "beta=30deg": 48.0,
+          "beta=40deg": 47.4
+        },
+        "d=300mm": {
+          "beta=0deg": 0.0,
+          "beta=10deg": 0.0,
+          "beta=20deg": 6.3,
+          "beta=30deg": 53.1,
+          "beta=40deg": 48.6
+        }
+      },
+      "grid_summary": [
+        {
+          "x_mm": 200,
+          "y_mm": -120,
+          "r_mm": 233,
+          "n_valid": 22,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.4
+        },
+        {
+          "x_mm": 200,
+          "y_mm": -60,
+          "r_mm": 209,
+          "n_valid": 19,
+          "max_parallax_deg": 59.8,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 64.8
+        },
+        {
+          "x_mm": 200,
+          "y_mm": 0,
+          "r_mm": 200,
+          "n_valid": 18,
+          "max_parallax_deg": 59.8,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 65.8
+        },
+        {
+          "x_mm": 200,
+          "y_mm": 60,
+          "r_mm": 209,
+          "n_valid": 19,
+          "max_parallax_deg": 59.8,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 64.8
+        },
+        {
+          "x_mm": 200,
+          "y_mm": 120,
+          "r_mm": 233,
+          "n_valid": 22,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.4
+        },
+        {
+          "x_mm": 240,
+          "y_mm": -120,
+          "r_mm": 268,
+          "n_valid": 23,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 62.0
+        },
+        {
+          "x_mm": 240,
+          "y_mm": -60,
+          "r_mm": 247,
+          "n_valid": 24,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.9
+        },
+        {
+          "x_mm": 240,
+          "y_mm": 0,
+          "r_mm": 240,
+          "n_valid": 23,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 65.1
+        },
+        {
+          "x_mm": 240,
+          "y_mm": 60,
+          "r_mm": 247,
+          "n_valid": 24,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.9
+        },
+        {
+          "x_mm": 240,
+          "y_mm": 120,
+          "r_mm": 268,
+          "n_valid": 23,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 62.0
+        },
+        {
+          "x_mm": 280,
+          "y_mm": -120,
+          "r_mm": 305,
+          "n_valid": 31,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.8
+        },
+        {
+          "x_mm": 280,
+          "y_mm": -60,
+          "r_mm": 286,
+          "n_valid": 26,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.2
+        },
+        {
+          "x_mm": 280,
+          "y_mm": 0,
+          "r_mm": 280,
+          "n_valid": 21,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 62.2
+        },
+        {
+          "x_mm": 280,
+          "y_mm": 60,
+          "r_mm": 286,
+          "n_valid": 26,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.2
+        },
+        {
+          "x_mm": 280,
+          "y_mm": 120,
+          "r_mm": 305,
+          "n_valid": 31,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.8
+        },
+        {
+          "x_mm": 320,
+          "y_mm": -120,
+          "r_mm": 342,
+          "n_valid": 34,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.0
+        },
+        {
+          "x_mm": 320,
+          "y_mm": -60,
+          "r_mm": 326,
+          "n_valid": 33,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.0
+        },
+        {
+          "x_mm": 320,
+          "y_mm": 0,
+          "r_mm": 320,
+          "n_valid": 33,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.6
+        },
+        {
+          "x_mm": 320,
+          "y_mm": 60,
+          "r_mm": 326,
+          "n_valid": 33,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.0
+        },
+        {
+          "x_mm": 320,
+          "y_mm": 120,
+          "r_mm": 342,
+          "n_valid": 34,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.0
+        },
+        {
+          "x_mm": 360,
+          "y_mm": -120,
+          "r_mm": 379,
+          "n_valid": 35,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.4
+        },
+        {
+          "x_mm": 360,
+          "y_mm": -60,
+          "r_mm": 365,
+          "n_valid": 33,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 64.2
+        },
+        {
+          "x_mm": 360,
+          "y_mm": 0,
+          "r_mm": 360,
+          "n_valid": 32,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 64.5
+        },
+        {
+          "x_mm": 360,
+          "y_mm": 60,
+          "r_mm": 365,
+          "n_valid": 33,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 64.2
+        },
+        {
+          "x_mm": 360,
+          "y_mm": 120,
+          "r_mm": 379,
+          "n_valid": 35,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.4
+        }
+      ],
+      "overall_reachability_pct": 23.7,
+      "mean_valid_views_per_cell": 27.5,
+      "min_valid_views_per_cell": 18,
+      "mean_max_parallax_deg": 66.8
+    },
+    {
+      "mount_name": "real_gemini2_duck_visual_calibration.npz",
+      "db_reachability_pct": {
+        "d=180mm": {
+          "beta=0deg": 100.0,
+          "beta=10deg": 100.0,
+          "beta=20deg": 99.4,
+          "beta=30deg": 85.7,
+          "beta=40deg": 81.1
+        },
+        "d=220mm": {
+          "beta=0deg": 100.0,
+          "beta=10deg": 100.0,
+          "beta=20deg": 96.6,
+          "beta=30deg": 58.9,
+          "beta=40deg": 42.9
+        },
+        "d=260mm": {
+          "beta=0deg": 88.0,
+          "beta=10deg": 93.7,
+          "beta=20deg": 89.7,
+          "beta=30deg": 41.7,
+          "beta=40deg": 25.1
+        },
+        "d=300mm": {
+          "beta=0deg": 36.0,
+          "beta=10deg": 72.0,
+          "beta=20deg": 72.0,
+          "beta=30deg": 30.9,
+          "beta=40deg": 13.7
+        }
+      },
+      "grid_summary": [
+        {
+          "x_mm": 200,
+          "y_mm": -120,
+          "r_mm": 233,
+          "n_valid": 58,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 67.0
+        },
+        {
+          "x_mm": 200,
+          "y_mm": -60,
+          "r_mm": 209,
+          "n_valid": 44,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.7
+        },
+        {
+          "x_mm": 200,
+          "y_mm": 0,
+          "r_mm": 200,
+          "n_valid": 38,
+          "max_parallax_deg": 59.8,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.7
+        },
+        {
+          "x_mm": 200,
+          "y_mm": 60,
+          "r_mm": 209,
+          "n_valid": 44,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.7
+        },
+        {
+          "x_mm": 200,
+          "y_mm": 120,
+          "r_mm": 233,
+          "n_valid": 58,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 67.0
+        },
+        {
+          "x_mm": 240,
+          "y_mm": -120,
+          "r_mm": 268,
+          "n_valid": 78,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.9
+        },
+        {
+          "x_mm": 240,
+          "y_mm": -60,
+          "r_mm": 247,
+          "n_valid": 68,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 67.0
+        },
+        {
+          "x_mm": 240,
+          "y_mm": 0,
+          "r_mm": 240,
+          "n_valid": 62,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 67.0
+        },
+        {
+          "x_mm": 240,
+          "y_mm": 60,
+          "r_mm": 247,
+          "n_valid": 68,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 67.0
+        },
+        {
+          "x_mm": 240,
+          "y_mm": 120,
+          "r_mm": 268,
+          "n_valid": 78,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.9
+        },
+        {
+          "x_mm": 280,
+          "y_mm": -120,
+          "r_mm": 305,
+          "n_valid": 90,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.6
+        },
+        {
+          "x_mm": 280,
+          "y_mm": -60,
+          "r_mm": 286,
+          "n_valid": 82,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 67.0
+        },
+        {
+          "x_mm": 280,
+          "y_mm": 0,
+          "r_mm": 280,
+          "n_valid": 79,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.7
+        },
+        {
+          "x_mm": 280,
+          "y_mm": 60,
+          "r_mm": 286,
+          "n_valid": 82,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 67.0
+        },
+        {
+          "x_mm": 280,
+          "y_mm": 120,
+          "r_mm": 305,
+          "n_valid": 90,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.6
+        },
+        {
+          "x_mm": 320,
+          "y_mm": -120,
+          "r_mm": 342,
+          "n_valid": 96,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.7
+        },
+        {
+          "x_mm": 320,
+          "y_mm": -60,
+          "r_mm": 326,
+          "n_valid": 96,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.9
+        },
+        {
+          "x_mm": 320,
+          "y_mm": 0,
+          "r_mm": 320,
+          "n_valid": 92,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.8
+        },
+        {
+          "x_mm": 320,
+          "y_mm": 60,
+          "r_mm": 326,
+          "n_valid": 96,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.9
+        },
+        {
+          "x_mm": 320,
+          "y_mm": 120,
+          "r_mm": 342,
+          "n_valid": 96,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.7
+        },
+        {
+          "x_mm": 360,
+          "y_mm": -120,
+          "r_mm": 379,
+          "n_valid": 104,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.2
+        },
+        {
+          "x_mm": 360,
+          "y_mm": -60,
+          "r_mm": 365,
+          "n_valid": 104,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.2
+        },
+        {
+          "x_mm": 360,
+          "y_mm": 0,
+          "r_mm": 360,
+          "n_valid": 101,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.4
+        },
+        {
+          "x_mm": 360,
+          "y_mm": 60,
+          "r_mm": 365,
+          "n_valid": 104,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.2
+        },
+        {
+          "x_mm": 360,
+          "y_mm": 120,
+          "r_mm": 379,
+          "n_valid": 104,
+          "max_parallax_deg": 67.7,
+          "max_beta_deg": 40,
+          "j5_abs_max_deg": 66.2
+        }
+      ],
+      "overall_reachability_pct": 69.4,
+      "mean_valid_views_per_cell": 80.5,
+      "min_valid_views_per_cell": 38,
+      "mean_max_parallax_deg": 67.4
+    }
+  ]
+}
