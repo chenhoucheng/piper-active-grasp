@@ -1,0 +1,38 @@
+\begin{table}[t]
+\centering
+\caption{Quantitative Comparison Across Extrinsic Drift, Occlusion, and Depth-Failure Scenarios ($N=20$ Paired Trials per Group, 440 Total).}
+\label{tab:main_ablation}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Scenario & Method & Success (\%) & Views & XY Err (mm) & Rot Err ($^\circ$) & Joint L1 ($^\circ$) \\
+\midrule
+S1 SmallErr & V1 NBV & 95.0 & 3.00 & 6.2 & 0.40 & 704 \\
+S1 SmallErr & TsaiLenz AXB & 85.0 & 4.00 & 11.4 & 2.37 & 337 \\
+S1 SmallErr & V2 AlwaysRSE & 100.0 & 4.85 & 10.1 & 0.38 & 376 \\
+S1 SmallErr & V2 NoGates BA & 100.0 & 3.00 & 10.9 & 3.40 & 247 \\
+S1 SmallErr & V2 Ours & 100.0 & 2.30 & 5.0 & 0.46 & 217 \\
+\midrule
+S2 LargeErr & B1 SingleView & 40.0 & 1.00 & 32.2 & 6.00 & 597 \\
+S2 LargeErr & V1 NBV & 55.0 & 3.10 & 25.8 & 6.00 & 725 \\
+S2 LargeErr & TsaiLenz AXB & 60.0 & 4.00 & 22.3 & 5.78 & 350 \\
+S2 LargeErr & V2 LinearNoExcite & 55.0 & 2.40 & 25.1 & 4.70 & 231 \\
+S2 LargeErr & V2 NoRSE & 65.0 & 3.85 & 19.2 & 4.75 & 329 \\
+S2 LargeErr & V2 AlwaysRSE & 100.0 & 4.75 & 13.7 & 6.00 & 355 \\
+S2 LargeErr & V2 NoGates BA & 90.0 & 4.05 & 10.5 & 2.79 & 336 \\
+S2 LargeErr & V2 Ours & 90.0 & 6.15 & 13.1 & 4.75 & 454 \\
+\midrule
+S3 OcclLargeErr & V1 NBV & 70.0 & 2.70 & 19.4 & 5.00 & 678 \\
+S3 OcclLargeErr & TsaiLenz AXB & 50.0 & 3.75 & 23.8 & 5.26 & 329 \\
+S3 OcclLargeErr & V2 NoRSE & 80.0 & 3.65 & 16.6 & 4.10 & 312 \\
+S3 OcclLargeErr & V2 AlwaysRSE & 80.0 & 3.65 & 16.1 & 5.00 & 310 \\
+S3 OcclLargeErr & V2 NoGates BA & 50.0 & 3.45 & 13.9 & 4.60 & 297 \\
+S3 OcclLargeErr & V2 Ours & 85.0 & 4.65 & 15.3 & 4.10 & 374 \\
+\midrule
+S4 GlareLargeErr & TsaiLenz AXB & 65.0 & 3.85 & 21.9 & 5.00 & 344 \\
+S4 GlareLargeErr & V2 NoRSE & 40.0 & 1.95 & 25.9 & 5.00 & 201 \\
+S4 GlareLargeErr & V2 Ours & 95.0 & 5.75 & 14.2 & 5.00 & 428 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

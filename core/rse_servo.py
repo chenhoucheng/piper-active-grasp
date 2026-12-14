@@ -22,6 +22,7 @@ import cv2
 import numpy as np
 
 from .kinematics import TOOL_GRIP_M, build_vertical_flange_R, fk_flange
+from .segmenter import TargetSegmenter
 
 
 @dataclass
@@ -136,6 +137,8 @@ class SelfRefRSEEstimator:
         gain: float = 0.85,
         max_step_m: float = 0.025,
         max_search_radius_px: float = 175.0,
+        segmenter: TargetSegmenter | None = None,
+        target_prompt: str = "",
     ) -> None:
         self.calib = rse_calib
         self.hsv_lo = np.array(hsv_lo, dtype=np.uint8)
@@ -146,6 +149,20 @@ class SelfRefRSEEstimator:
         self.gain = float(gain)
         self.max_step_m = float(max_step_m)
         self.max_search_radius_px = float(max_search_radius_px)
+        self.segmenter = segmenter
+        self.target_prompt = str(target_prompt or "")
+
+    def _get_mask(self, bgr: np.ndarray, uv_prior: np.ndarray | None = None) -> np.ndarray:
+        """获取目标掩码：若注入统一 TargetSegmenter 则使用开放词汇/多物体分割，否则沿用默认 HSV。"""
+        if self.segmenter is not None:
+            return self.segmenter.segment(bgr, prompt=self.target_prompt, uv_prior=uv_prior)
+        hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+        mask = cv2.inRange(hsv, self.hsv_lo, self.hsv_hi)
+        k3 = np.ones((3, 3), np.uint8)
+        k5 = np.ones((5, 5), np.uint8)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k3)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, k5)
+        return mask
 
     def detect_target_rgb(
         self,
@@ -153,22 +170,15 @@ class SelfRefRSEEstimator:
         uv_prior: np.ndarray | None = None,
         max_radius_px: float | None = None,
     ) -> RSEDetection:
-        """纯 RGB 目标质心提取：按先验像素就近锁定，天然忽略工作区边缘黄色杂物（如网球）。"""
+        """纯 RGB 目标质心提取：按先验像素就近锁定，支持任意物体分割器并忽略边缘杂物。"""
         h, w = bgr.shape[:2]
-        hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
-        mask = cv2.inRange(hsv, self.hsv_lo, self.hsv_hi)
-
-        # 排除极暗黑色夹爪像素区域与边缘噪点
-        k3 = np.ones((3, 3), np.uint8)
-        k5 = np.ones((5, 5), np.uint8)
-        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k3)
-        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, k5)
+        prior = self.calib.uv_ref if uv_prior is None else np.asarray(uv_prior, dtype=np.float64).reshape(2)
+        mask = self._get_mask(bgr, uv_prior=prior)
 
         n_lbl, labels, stats, centroids = cv2.connectedComponentsWithStats(mask)
         if n_lbl <= 1:
-            return RSEDetection(valid=False, reason="no_yellow_target")
+            return RSEDetection(valid=False, reason="no_target_mask")
 
-        prior = self.calib.uv_ref if uv_prior is None else np.asarray(uv_prior, dtype=np.float64).reshape(2)
         rad_lim = self.max_search_radius_px if max_radius_px is None else float(max_radius_px)
 
         best_idx = -1
@@ -210,7 +220,8 @@ class SelfRefRSEEstimator:
             if eigvals[0] > 1e-6:
                 aniso = float(math.sqrt(eigvals[1] / eigvals[0]))
 
-        if border_hit:
+        # 紧凑物体贴边截断时不盲目外推；细长管状物（aniso >= 2.2，如 135mm 塑料管）允许跨边继续拉中与 PCA 定向
+        if border_hit and aniso < 2.2:
             return RSEDetection(
                 valid=False, uv=uv, area_px=area, anisotropy=aniso,
                 touching_border=True, reason="target_touching_border",
@@ -277,6 +288,63 @@ class SelfRefRSEEstimator:
             anisotropy=det.anisotropy,
             reason="step",
         )
+
+    def estimate_open_yaw_from_rgb(
+        self,
+        bgr: np.ndarray,
+        R_flange: np.ndarray,
+        uv_prior: np.ndarray | None = None,
+        min_anisotropy: float = 1.15,
+    ) -> tuple[float | None, float]:
+        """纯 RGB 悬停俯拍 2D 掩码 PCA 偏航估计（完全免深度图！）。
+
+        通过局部图像雅可比逆矩阵 J_inv 将像素长轴向量映射回法兰 XY 平面，再转到基座平面并旋转 90°，
+        直接输出垂直于物体长轴的最优夹爪开合角 open_yaw_rad。
+        """
+        h, w = bgr.shape[:2]
+        prior = self.calib.uv_ref if uv_prior is None else np.asarray(uv_prior, dtype=np.float64).reshape(2)
+        mask = self._get_mask(bgr, uv_prior=prior)
+
+        n_lbl, labels, stats, centroids = cv2.connectedComponentsWithStats(mask)
+        if n_lbl <= 1:
+            return None, 1.0
+        best_idx = -1
+        best_d = float("inf")
+        for idx in range(1, n_lbl):
+            if int(stats[idx, cv2.CC_STAT_AREA]) < self.min_area_px:
+                continue
+            cx, cy = float(centroids[idx, 0]), float(centroids[idx, 1])
+            if cy > h - 15:
+                continue
+            d = math.hypot(cx - prior[0], cy - prior[1])
+            if d <= self.max_search_radius_px and d < best_d:
+                best_d = d
+                best_idx = idx
+        if best_idx < 0:
+            return None, 1.0
+
+        ys, xs = np.where(labels == best_idx)
+        if len(xs) < 40:
+            return None, 1.0
+        pts = np.column_stack([xs - float(np.mean(xs)), ys - float(np.mean(ys))])
+        cov = (pts.T @ pts) / max(len(xs), 1)
+        eigvals, eigvecs = np.linalg.eigh(cov)
+        if eigvals[0] <= 1e-6:
+            return None, 1.0
+        aniso = float(math.sqrt(eigvals[1] / eigvals[0]))
+        if aniso < min_anisotropy:
+            return None, aniso
+
+        # 像素长轴单位向量 -> 经 J_inv 映射回法兰 XY 平面 -> 经 R_flange 映射回基座 XY 平面
+        v_long_px = eigvecs[:, 1]
+        v_long_flange = self.calib.J_inv_m_per_px @ v_long_px
+        v_long_base = np.asarray(R_flange, dtype=np.float64) @ np.array([v_long_flange[0], v_long_flange[1], 0.0])
+        if float(np.linalg.norm(v_long_base[:2])) < 1e-9:
+            return None, aniso
+        long_yaw = math.atan2(float(v_long_base[1]), float(v_long_base[0]))
+        # 夹爪开合方向垂直于长轴
+        open_yaw = long_yaw + 0.5 * math.pi
+        return float(open_yaw), aniso
 
     @staticmethod
     def draw_overlay(bgr: np.ndarray, step: RSEStepResult, tag: str = "") -> np.ndarray:

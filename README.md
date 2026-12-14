@@ -1,177 +1,141 @@
-# Piper Active Grasp (`piper-active-grasp`)
+# Consistency-Gated Eye-in-Hand Grasping under Extrinsic Drift and Target Depth Failure (`piper-active-grasp`)
 
-面向 **AgileX Piper（6-DoF）单臂 + 腕部眼在手 Orbbec Gemini 2 RGB-D 相机** 的 **主动视角修正与悬停纯 RGB 自参考闭环抓取（Sim-to-Real）** 系统。
+**手眼外参漂移与目标深度失效下的一致性门控抓取** — Official implementation, MuJoCo Common-Random-Number (CRN) benchmarks, and AgileX Piper real-world logs.
 
 <p align="center">
-  <img src="assets/real-cover.jpg" alt="AgileX Piper 真机主动视角修正与抓取实拍" width="88%">
+  <img src="assets/framework-overview.png" alt="Consistency-Gated Three-Path Eye-in-Hand Grasping Framework" width="94%">
 </p>
 
 ---
 
-## 核心动机与亮点
+## Highlights
 
-单臂眼在手（Eye-in-Hand）抓取在真实桌面环境中存在三大工程痛点：
-1. **遮挡与姿态模糊**：单一固定俯视角难以避开前景障碍物，且对非对称/细长物体的偏航朝向估计不稳定；
-2. **强光与反光致深度失效**：实验室窗边强阳光直射白桌时，结构光 RGB-D 深度图出现大面积空洞，常规纯深度方案直接失效；
-3. **近距深度盲区（< 100 mm）与外参累积残差**：夹爪临近目标时深度不可用，依赖手眼标定开环下探容易产生 10–25 mm 偏抓。
+Wrist-mounted (eye-in-hand) RGB-D grasping degrades severely when **unmodeled hand-eye extrinsic drift** (from a few degrees up to $>130^\circ$ physical remounting) coincides with **target depth failure** (transparent glass or mirror-specular metal). This repository implements a unified **three-path consistency-gated grasping framework** that tightly couples global extrinsic recovery with target-depth-free hover-plane RGB servoing (**Hover RSE**):
 
-本项目采用 **三层解耦 Sim-to-Real 架构**（`core/` 硬件无关核心算法 + `sim/` MuJoCo 仿真基准 + `real/` Piper 真机与安全互锁），在仿真与真机之间零改动复用核心规划与感知逻辑：
-
-- **强光鲁棒感知**：首视角优先使用 RGB-D；当强光导致深度覆盖失效时，自动无缝退化为 **RGB 射线-桌面相交粗定位**，跳过盲目备选扫描；同时过滤夹爪空中假深度干扰。
-- **物理与视野约束的小角度 NBV**：在 Piper 腕部 `|j5| ≤ 67°` 软限位、低拧腕惩罚、单步最大关节角变动 `≤ 28°`、图像安全区与夹爪手指避让约束下，仅需 **2 个视角**即可完成互补观测，结合各向异性协方差 3D 融合与 4-DoF PCA 短轴偏航对齐。
-- **悬停 +80 mm 纯 RGB 自参考闭环（RSE）**：脱离近距失效的深度图与外参绝对误差，基于 8 秒定点非阻塞自标定得到的夹爪中心像素参考点 `uv_ref` 与 2-Nudge 经验雅可比（正交方向误差 0.9° / 0.3°），**1–2 步内将 22–26 mm 初始偏差收敛至亚毫米级（0.39–0.85 mm）**。
-- **硬件级安全互锁**：强制 `peak_dps = 38°/s` 限速、60 点五次多项式插值与全程指尖离桌净空 `≥ 6 mm` 预检、50 Hz 非阻塞位姿保持、任意异常或退出均强制 `retract_home → go_zero (< 1.5°) → disable()` 防坠落保护。
-
----
-
-## 真机闭环实拍效果
-
-### 1. 悬停 +80 mm 纯 RGB 自参考闭环三步收敛（`26.0 mm → 3.2 mm → 0.8 mm`）
-
-<p align="center">
-  <img src="assets/real-rse-convergence.jpg" alt="真机悬停纯 RGB RSE 三步收敛实拍" width="100%">
-</p>
-
-### 2. 强阳光直射下的小角度互补视角（RGB 与 Depth 对比）
-
-<p align="center">
-  <img src="assets/real-nbv-rgbd.jpg" alt="强阳光直射下小角度 NBV RGB 与 Depth 对照" width="95%">
-</p>
-
-### 3. 最新真机连续验证日志（`B4_Ours` + 悬停 RSE）
-
-| 运行 ID | 模式 | 视角数 | 遮挡恢复 | RSE 初偏差 | RSE 收敛残差 | 夹爪闭合指距 | 单次周期 | 结果 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `20261203_125830` | `hover-only` | 2 | 0 | 22.73 mm | **0.39 mm (1.0 px)** | — | **21.27 s** | 成功 |
-| `20261203_125919` | `grasp` | 2 | 0 | 26.00 mm | **0.84 mm (2.3 px)** | 27.0 mm | **29.87 s** | 成功 |
-| `20261203_130027` | `grasp` | 2 | 0 | 24.49 mm | **0.85 mm (2.3 px)** | 26.7 mm | **32.71 s** | 成功 |
-
-> 注：以上完整抓取周期已包含「扫描 → 小角度 NBV → 悬停 RSE 闭环 → 落抓抬起 → 原位放回 → 平滑回直立零位（误差 `0.02°–0.05°`）」，较早期 58.67 s 大摆幅版本提速约 49%。完整日志见 [results/real_eval/real_trials.jsonl](results/real_eval/real_trials.jsonl)。
+1. **Target-Depth-Free Grasp Control Recovery from Recovered Extrinsics (Primary Contribution):**
+   Recovers ${}^{e}\mathbf{T}_{c}$ globally from intact static background depth via **four-pose in-place tri-axial micro-rotations** + **closed-form Park-Martin $AX=XB$** ($[0^\circ, 178^\circ]$) + **bracket-anchored covariance-whitened Huber-LM** (with planar translation prior scaling $\mathbf{S}(N)$), and **analytically re-projects both** hover control parameters — reference pixel $\hat{\mathbf{u}}_{\text{ref}}$ and $2\times 2$ hover image Jacobian $\hat{\mathbf{J}}_{\text{hover}}$.
+2. **Decoupled Stability vs. Equilibrium-Accuracy Mechanism:**
+   Under a local $+80\,\text{mm}$ planar hover model, rotational mismatch in $\mathbf{J}_{\text{hover}}$ governs *whether* servoing converges ($|\Delta\phi| < \arccos(\gamma\eta/2) \approx 64.8^\circ$ at $\gamma=0.85$; unconditional divergence at $\ge 90^\circ$), whereas reference-pixel offset from residual extrinsic translation and tilt governs *where* it converges ($\Delta\mathbf{p}_{xy}^{\text{eq}} \approx \mathbf{P}_{xy}(\delta\mathbf{t} + \boldsymbol{\delta\theta}_e \times \mathbf{v}_0)$).
+3. **Two-View Static-Scene Consistency Gating:**
+   Computes bidirectional reprojection ($e_{\text{cons}}^{\text{px}}$, with RGB DLT fallback) and 3D stereo discrepancy ($e_{\text{cons}}^{\text{mm}}$, catching an $83\text{--}127\,\text{mm}$ specular false-depth trap on mirror steel) over two approach views to route execution cleanly:
+   - **Path A (Calibrated Fast-Track):** 2-view direct grasp ($-67\%$ joint travel vs. fixed NBV, $-39\%$ vs. Always-RSE).
+   - **Path B (Pure-RGB Hover RSE):** Zero-depth closed-loop centering inside the contraction basin without corrupting valid extrinsics (0/33 hardware false updates).
+   - **Path C (Proactive Global Recovery):** Triggered at $e_{\text{cons}}^{\text{px}} \ge 60\,\text{px}$ when background depth is available (safe abort otherwise).
 
 ---
 
-## MuJoCo 384 轮配对仿真消融结果
+## Key Experimental Results
 
-在 MuJoCo 离线物理仿真中对齐实机 Gemini 2 相机畸变/盲区模型与 Piper 关节限位，使用相同随机种子对 4 组基线（`B1_SingleView`、`B2_FixedHover`、`B3_FixedMultiView`、`B4_Ours`）进行两阶段共 **384 轮**配对消融：
-
-| 评测基准 | 方法 | 综合成功率 | 物理可达成功率 | XY 均值误差 | Yaw 均值误差 |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **标准小黄鸭基准** (T1–T4, N=192) | `B1_SingleView` | 81.2% | — | — | — |
-| | `B2_FixedHover` | 93.8% | — | — | — |
-| | `B3_FixedMultiView` | 75.0% | — | — | — |
-| | **`B4_Ours` (Active)** | **95.8%** | — | **7.7 mm** | **3.4°** |
-| **高难细长体与重遮挡基准** (H1–H4, N=192) | `B1_SingleView` | 18.8% | 23.1% | 15.7 mm | 46.8° |
-| | `B2_FixedHover` | 25.0% | 30.8% | 10.9 mm | 46.8° |
-| | `B3_FixedMultiView` | 58.3% | 71.8% | 9.5 mm | 4.3° |
-| | **`B4_Ours` (Active)** | **79.2%** | **97.4%** | **5.1 mm** | **2.3°** |
+### 1. MuJoCo Benchmarks (1,335 Core Runs + 490 Diagnostic Controls)
 
 <p align="center">
-  <img src="results/step2_hard_eval/figures/fig1_success_rate_comparison.png" alt="高难基准四组策略成功率对比" width="90%">
+  <img src="assets/sim-mechanism-remount.png" alt="MuJoCo Mechanism Verification and Large-Angle Remount Stress Tests" width="96%">
 </p>
+
+| Benchmark Suite | Setting / Perturbation | Baseline | **Ours** | Significance |
+| :--- | :--- | :--- | :--- | :---: |
+| **Suite 1 (S1–S4, 320 trials)** | Calibrated / $6^\circ$/18 mm / 100% NaN | SingleView 40% (S2), NoRSE 50% (S4), NBV $711^\circ$ L1 | **100% / 100% / 95%**, **$-67\%$ L1 ($233^\circ$)** | $p = 0.0005$ (S2), $p = 0.0039$ (S4) |
+| **Suite 3 (200 trials)** | Blind Causal Chain ($0^\circ\text{--}170^\circ$) | — | **200/200** consistent routing, **120/120** Path C pass | $\Delta\phi \to 0.11^\circ\text{--}0.18^\circ$, $\delta t \to 4.73\,\text{mm}$ |
+| **Suite 4 (280 trials)** | Remount Sweep ($\ge 90^\circ$) | SingleView 0/50, LocalBA 0/50, StaticRSE 1/50 (2%) | **46/50 (92.0%)** | $p = 5.7 \times 10^{-14}$ |
+| **Suite 5a (300 trials)** | $\ge 90^\circ$ + **100% Target NaN** (Duck) | Direct 0/100, GlobalPM w/o DynJ 4/100 (4%) | **85/100 (85.0%)**, TCP $13.7\,\text{mm}$ | $p = 8.3 \times 10^{-25}$ |
+| **Suite 5b (200 trials)** | $\ge 90^\circ$ + **100% Target NaN** (Tight $\varnothing 56\,\text{mm}$ Sphere) | Direct 0/50, GlobalPM w/o DynJ 6/50 (12%) | **50/50 (100.0%)**, **TCP $4.4\,\text{mm}$** | $p = 1.1 \times 10^{-13}$ |
+| **Broyden UVS Control (150 trials)** | Identical 50 Tight-Sphere CRN Seeds | Blind UVS 0/50; Near-Init + Stale $\mathbf{u}_{\text{ref}}$ **0/41 probed** (TCP $62.4\,\text{mm}$) | **50/50 (100.0%)** without any oracle | $p = 2.6 \times 10^{-21}$ |
+| **Boundary Crossover (200 trials)** | 4-Step Budget ($30^\circ\text{--}60^\circ$) | Direct Path B: 30% ($52^\circ$), 5% ($60^\circ$) | Path C$\to$B: **85% ($52^\circ$)**, **85% ($60^\circ$)** | $p = 0.0034$ / $3.1 \times 10^{-5}$ |
+
+### 2. Real-World Validation on AgileX Piper 6-DoF + Orbbec Gemini 2 (43 Formal Trials)
+
 <p align="center">
-  <img src="results/step2_hard_eval/figures/fig2_error_boxplots.png" alt="XY 与 Yaw 误差箱线图对比" width="90%">
+  <img src="assets/real-snapshots-6grid.png" alt="Real-World AgileX Piper Four-Stage Drift Ladder and Depth-Free Grasping" width="96%">
 </p>
-<p align="center">
-  <img src="results/step2_hard_eval/figures/fig3_failure_mode_breakdown.png" alt="结果与失败归因堆叠分布" width="90%">
-</p>
+
+| Stage / Perturbation | Target Object | `B1_SingleView` | **Ours** | Hover RSE Residual |
+| :--- | :--- | :---: | :---: | :---: |
+| **Stage 0:** Calibrated ($0^\circ$/0 mm) | Rubber Duck + $\varnothing 60\,\text{mm}$ Tennis Ball ($5\,\text{mm}$/side) | — | **9/9 (100%)** (Path A, 2.3 views) | — |
+| **Stage 1:** Coherent $6^\circ$/18 mm | Rubber Duck ($35\text{--}42\,\text{mm}$ XY bias) | 1/5 (20.0%) | **5/5 (100%)** | $0.07\text{--}1.18\,\text{mm}$ |
+| **Stage 2:** Physical $\sim 13^\circ$ Swivel | Rubber Duck (inside $64.8^\circ$ basin) | 1/3 (33.3%) | **5/5 (100%)** | $0.78\text{--}1.48\,\text{mm}$ |
+| **Stage 3:** Physical $\sim 134^\circ$ Remount | Rubber Duck (beyond $90^\circ$ wall, Path C$\to$B) | 0/2 (0.0%) | **3/3 (100%)** (proof-of-concept) | $0.19\text{--}1.21\,\text{mm}$ |
+| **Depth-Free Bonus** (+ $6^\circ$/18 mm) | 0%-Depth Glass ($\varnothing 30\,\text{mm}$) & Mirror Steel ($\varnothing 23\,\text{mm}$) | — | **5/5 (100%)** / **5/6 (83.3%)** | $0.44\text{--}1.36\,\text{mm}$ |
+| **Overall Formal Hardware** | All 4 Stages + Depth-Free (**0/33 false extrinsic updates**) | **2/10 (20.0%)** | **32/33 (97.0%)** | **Mean $0.83\,\text{mm}$ ($n=23$)** |
 
 ---
 
-## 目录结构
+## Repository Structure
 
 ```text
-piper-active-grasp/
-├── assets/                          # README 展示图（实机封面、RSE 三步收敛、强光 NBV 对照）
-├── config/
-│   ├── handeye_measured_20261016_dh1.json  # 640x480 实测验证手眼标定（RMS 1.17 mm）
-│   └── hover_rse_calib.json                # 悬停 +80 mm 纯 RGB 自参考标定与经验雅可比
-├── core/                            # 硬件无关算法核心（仿真与真机零改动共用）
-│   ├── types.py                     # 统一传感器与机械臂抽象接口
-│   ├── kinematics.py                # Piper 6-DoF 解析 IK、4-DoF 抓姿与 j5 软限位
-│   ├── perception.py                # RGB-D/纯 RGB 射线粗定位、空中假深度过滤与质量评分
-│   ├── estimator.py                 # 各向异性协方差 3D 融合与 2D PCA 偏航估计
-│   ├── nbv_planner.py               # j5 / 视野 / 夹爪避让约束小角度 NBV 规划器
-│   ├── rse_servo.py                 # 悬停纯 RGB 自参考闭环（RSE）伺服模块
-│   ├── executor.py                  # 稳定性门控、180° 对称偏航优选与防撞执行器
-│   └── fsm.py                       # B1~B4 统一评测状态机
-├── sim/                             # MuJoCo 离线仿真与消融评测
-│   ├── sim_backend.py               # 标准桌面场景与 Gemini 2 盲区/噪声仿真传感器
-│   ├── hard_backend.py              # 高难细长体/重遮挡/悬垂/紧堆叠仿真后端
-│   ├── eval_benchmark.py            # 标准 192 轮配对评测脚本
-│   ├── eval_hard_benchmark.py       # 高难 192 轮配对评测脚本
-│   └── plot_hard_results.py         # 消融统计与高清图表生成脚本
-├── real/                            # AgileX Piper + Orbbec Gemini 2 真机部署层
-│   ├── real_backend.py              # 真机安全封装、标定校验、帧抖动重试与防坠落回零
-│   ├── calibrate_hover_rse.py       # 8 秒定点非阻塞悬停 RSE 自标定脚本
-│   ├── run_active_grasp_real.py     # 四档分级安全主程序（camera-only / dry-run / hover-only / grasp）
-│   └── test_real_offline.py         # 无需上电的真机适配层离线回归测试
-├── probes/                          # Step 1 可达域扫描与相机/标定摸底诊断脚本
-├── docs/                            # 总体方案与各阶段详细实验/安全操作报告（01~05）
-├── results/                         # 标定审计、384 轮仿真日志、高清图表与真机实测记录
-├── requirements.txt
-└── LICENSE
+piper_active_grasp/
+├── core/
+│   ├── online_calib.py          # Two-view consistency, Park-Martin AX=XB, Huber-LM + S(N), commit gates
+│   ├── rse_servo.py             # Pure-RGB Hover RSE controller, analytic u_ref & J_hover re-projection
+│   ├── approach_planner.py      # Three-path routing (Path A / B / C) & 4-pose tri-axial excitation
+│   ├── segmenter.py             # Unified open-vocabulary YOLOE-11s-seg & HSV target segmentation
+│   ├── perception.py            # RGB-D quality assessment, glare/depth coverage diagnostics
+│   ├── estimator.py             # Multi-view anisotropic 3D fusion
+│   ├── executor.py              # Safe descent, parallel closure, lift verification & zero-park
+│   ├── kinematics.py            # AgileX Piper 6-DoF FK/IK and vertical hover frame builders
+│   └── tsai_lenz_baseline.py    # Classical Tsai-Lenz AX=XB baseline
+├── sim/
+│   ├── sim_backend.py           # MuJoCo Piper backend + SIM_MUJOCO_K pinhole RGB-D sensor
+│   ├── eval_paper_benchmark.py  # Suite 1: S1/S2/S4 3-regime efficiency & drift benchmark
+│   ├── eval_rse_convergence.py  # Suite 2: RSE contraction theory vs. MuJoCo ground truth
+│   ├── eval_position_accuracy_suite.py  # Suites 3, 5a, 5b: blind causal chain, joint duck & tight sphere
+│   ├── eval_large_angle_sweep.py        # Suite 4: 30°-170° large-angle remount ablations
+│   ├── eval_micro_controls.py           # Diagnostic controls: boundary crossover & same-duck feature control
+│   ├── eval_reviewer_supplements.py     # Diagnostic controls: mid-boundary, S(N) ablation, S_3D vs. DLT
+│   └── eval_broyden_uvs_baseline.py     # Diagnostic control: 150-trial Broyden UVS 3-tier baseline
+├── real/
+│   ├── run_v2_approach_real.py  # Frozen-code real-world runner (AgileX Piper + Gemini 2 + YOLOE)
+│   ├── real_backend.py          # Piper CAN SDK V2 driver with 38 deg/s speed cap & drop-proof homing
+│   ├── calibrate_hover_rse.py   # <30 s offline self-calibration of hover u_ref & J_hover
+│   └── seg_server_host.py       # Local YOLOE-11s-seg inference server (~33 ms/frame)
+├── config/                      # Nominal hand-eye extrinsic & hover RSE calibration JSONs
+├── results/
+│   ├── paper_eval_n20/          # Complete MuJoCo JSONL logs for all simulation suites
+│   └── real_eval/               # Complete 43-trial AgileX Piper formal hardware logs
+└── assets/                      # Architecture, MuJoCo verification, and real-world figures
 ```
 
 ---
 
-## 快速上手
+## Quick Start
 
-### 1. 安装依赖
+### 1. Environment Setup
 
 ```bash
 pip install -r requirements.txt
+# For MuJoCo simulation suites:
+pip install mujoco scipy
 ```
 
-### 2. 离线回归测试（无需连接真实机械臂）
+### 2. Reproducing MuJoCo Benchmarks
+
+Set `DISPLAY=:0 MUJOCO_GL=glfw` (or `MUJOCO_GL=egl` headless) and point `--robots-dir` to your AgileX Piper MuJoCo model directory:
 
 ```bash
-python real/test_real_offline.py
+# Suite 5b: Tight-clearance Ø56 mm sphere (90°-170° + 100% target depth NaN)
+python sim/eval_position_accuracy_suite.py --mode tight_sphere --robots-dir /path/to/piper
+
+# Broyden UVS 150-trial paired baseline on identical CRN seeds
+python sim/eval_broyden_uvs_baseline.py --seed-start 0 --seed-end 10 --robots-dir /path/to/piper --out results/paper_eval_n20/broyden_uvs_sphere_n150.jsonl
+
+# Boundary crossover, S(N) ablation, and S_3D vs. DLT diagnostics
+python sim/eval_reviewer_supplements.py --task sn_ablation --robots-dir /path/to/piper --out results/paper_eval_n20/ablation_sn_sphere_n100.jsonl
 ```
 
-### 3. 运行 MuJoCo 配对消融评测
+### 3. Real-World Deployment (AgileX Piper + Orbbec Gemini 2)
 
 ```bash
-# 标准小黄鸭基准（T1~T4 x B1~B4）
-MUJOCO_GL=osmesa python sim/eval_benchmark.py
-
-# 高难细长体与强遮挡基准（H1~H4 x B1~B4）并生成统计图
-MUJOCO_GL=osmesa python sim/eval_hard_benchmark.py
-python sim/plot_hard_results.py
-```
-
-### 4. 真机分级部署（Ubuntu 22.04 + `can0` 1 Mbps）
-
-真机运行严格遵循由轻到重的安全验证顺序，需先在 CAN 接口激活并确认手眼标定与 Gemini 2 RGB-D 流在线：
-
-```bash
-# Step A: 首次部署或相机微调后，执行 8 秒定点悬停 RSE 自标定
+# 1) Optional <30 s hover reference self-calibration
 python real/calibrate_hover_rse.py
 
-# Step B: 仅测视觉感知与手眼投影（不上电、不运动）
-python real/run_active_grasp_real.py --mode camera-only
+# 2) Start open-vocabulary YOLOE segmentation server
+python real/seg_server_host.py
 
-# Step C: 只读连接 CAN 并执行全路径 IK 与指尖防撞预检（不上电）
-python real/run_active_grasp_real.py --mode dry-run
-
-# Step D: 悬停空跑验证（完整执行 NBV + 悬停 RSE 闭环拉中，不下落抓物）
-python real/run_active_grasp_real.py --mode hover-only --method B4_Ours
-
-# Step E: 完整实体抓取、抬起展示、放回并安全回零失能
-python real/run_active_grasp_real.py --mode grasp --method B4_Ours
+# 3) Run consistency-gated grasping (prompt e.g. "yellow rubber duck", "glass ball", "metal ball")
+python real/run_v2_approach_real.py --prompt "yellow rubber duck"
 ```
-
----
-
-## 阶段详细文档
-
-- [01_主动视角修正抓取总体方案_V1.md](docs/01_主动视角修正抓取总体方案_V1.md)
-- [02_Step1_物理可行域与相机对齐摸底报告.md](docs/02_Step1_物理可行域与相机对齐摸底报告.md)
-- [03_Step2_MuJoCo四组基线消融实验报告.md](docs/03_Step2_MuJoCo四组基线消融实验报告.md)
-- [04_Step2.5_严苛细长物体与强遮挡消融报告.md](docs/04_Step2.5_严苛细长物体与强遮挡消融报告.md)
-- [05_Step3_真机部署与安全操作清单.md](docs/05_Step3_真机部署与安全操作清单.md)
 
 ---
 
 ## License
 
-本项目采用 [MIT License](LICENSE) 开源。
+This project is released under the [MIT License](LICENSE).

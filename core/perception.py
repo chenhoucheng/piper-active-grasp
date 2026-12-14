@@ -7,6 +7,7 @@ import math
 import cv2
 import numpy as np
 
+from .segmenter import HSVColorSegmenter, TargetSegmenter
 from .types import ObsAssessment, RGBDFrame
 
 
@@ -23,6 +24,8 @@ class ObsQualityEstimator:
         alpha_dep: float = 0.12,
         beta_dep: float = 0.006,
         min_duck_px: int = 80,
+        segmenter: TargetSegmenter | None = None,
+        target_prompt: str = "",
     ) -> None:
         self.table_z_m = float(table_z_m)
         self.min_depth_m = float(min_depth_m)
@@ -32,6 +35,8 @@ class ObsQualityEstimator:
         self.alpha_dep = float(alpha_dep)
         self.beta_dep = float(beta_dep)
         self.min_duck_px = int(min_duck_px)
+        self.segmenter: TargetSegmenter = segmenter if segmenter is not None else HSVColorSegmenter("yellow")
+        self.target_prompt = str(target_prompt or "")
 
     @staticmethod
     def yellow_mask(bgr: np.ndarray) -> np.ndarray:
@@ -41,6 +46,14 @@ class ObsQualityEstimator:
         m = cv2.morphologyEx(m, cv2.MORPH_OPEN, k)
         m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k)
         return m
+
+    def target_mask(
+        self,
+        bgr: np.ndarray,
+        uv_prior: tuple[float, float] | np.ndarray | None = None,
+    ) -> np.ndarray:
+        """统一目标前景掩码接口：支持 HSV / 桌面显著性 / 远程 GPU 开放词汇分割。"""
+        return self.segmenter.segment(bgr, prompt=self.target_prompt, uv_prior=uv_prior)
 
     @staticmethod
     def _backproject_mask(
@@ -74,7 +87,16 @@ class ObsQualityEstimator:
         expected_base_xyz: np.ndarray | None = None,
     ) -> ObsAssessment:
         H, W = frame.bgr.shape[:2]
-        mask_all = self.yellow_mask(frame.bgr)
+        uv_exp_prior: np.ndarray | None = None
+        if expected_base_xyz is not None:
+            R_c2b = frame.T_cam2base[:3, :3]
+            t_c2b = frame.T_cam2base[:3, 3]
+            p_c_exp = R_c2b.T @ (np.asarray(expected_base_xyz, dtype=np.float64) - t_c2b)
+            if p_c_exp[2] > 0.05:
+                uv_exp = frame.K @ (p_c_exp / p_c_exp[2])
+                uv_exp_prior = np.array([float(uv_exp[0]), float(uv_exp[1])], dtype=np.float64)
+
+        mask_all = self.target_mask(frame.bgr, uv_prior=uv_exp_prior)
         cnts, _ = cv2.findContours(mask_all, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         cnts = [c for c in cnts if cv2.contourArea(c) >= self.min_duck_px]
         if not cnts:
@@ -83,7 +105,7 @@ class ObsQualityEstimator:
                 quality_score=0.0,
                 depth_coverage=0.0,
                 occlusion_ratio=1.0,
-                reason="no_yellow_target",
+                reason="no_target_mask",
             )
 
         # 若已知上一帧三维先验位置，将其投影到本帧图像，优先锁定离投影点最近的黄色轮廓（防桌边黄球等杂物抢目标）
@@ -362,7 +384,7 @@ class ObsQualityEstimator:
     ) -> ObsAssessment | None:
         """第一眼 RGB 射线-桌面平面相交粗定位（当强光/反光吃掉深度但 RGB 已清晰看到目标时立即锁定大概位置）。"""
         H, W = frame.bgr.shape[:2]
-        mask_all = self.yellow_mask(frame.bgr)
+        mask_all = self.target_mask(frame.bgr)
         cnts, _ = cv2.findContours(mask_all, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         cnts = [c for c in cnts if cv2.contourArea(c) >= self.min_duck_px]
         if not cnts:

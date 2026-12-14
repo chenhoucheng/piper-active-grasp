@@ -1,0 +1,15 @@
+{
+  "n_proj": 20,
+  "static_centroid_vs_gt_px_med": 36.4,
+  "static_centroid_vs_gt_mm_med": 9.62,
+  "static_centroid_vs_gt_mm_iqr": [
+    8.34,
+    13.17
+  ],
+  "n_paired_130deg": 20,
+  "eq_shift_mm_med": 5.68,
+  "duck_mask_centroid_tcp_mm_med": 14.53,
+  "duck_gt_proj_tcp_mm_med": 4.55,
+  "duck_mask_centroid_sr": "17/20",
+  "duck_gt_proj_sr": "18/20"
+}

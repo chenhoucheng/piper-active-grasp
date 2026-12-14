@@ -9,8 +9,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-# 固定 OSMesa 保证 VMware 无头深度缓冲高精度、零告警
-os.environ["MUJOCO_GL"] = "osmesa"
+# 默认使用 OSMesa，允许外部通过环境变量切换（如 5060 Ti 训练机使用 MUJOCO_GL=glfw）
+os.environ.setdefault("MUJOCO_GL", "osmesa")
 
 import cv2
 import mujoco
@@ -32,6 +32,13 @@ REAL_GEMINI2_WH = (640, 480)
 REAL_GEMINI2_K = np.array([
     [524.382, 0.0, 311.442],
     [0.0, 526.221, 237.656],
+    [0.0, 0.0, 1.0],
+], dtype=np.float64)
+# MuJoCo 针孔渲染器精确内参（与 fovy=49.03° 及 640x480 图像中心严格对齐，消除 8.56px 虚假主点偏置）
+_SIM_F_MJ = (REAL_GEMINI2_WH[1] / 2.0) / math.tan(math.radians(REAL_GEMINI2_FOVY_DEG) / 2.0)
+SIM_MUJOCO_K = np.array([
+    [_SIM_F_MJ, 0.0, REAL_GEMINI2_WH[0] / 2.0],
+    [0.0, _SIM_F_MJ, REAL_GEMINI2_WH[1] / 2.0],
     [0.0, 0.0, 1.0],
 ], dtype=np.float64)
 
@@ -161,7 +168,7 @@ class SimGemini2Sensor(RGBDSensor):
         self.model = model
         self.data = data
         self.w, self.h = REAL_GEMINI2_WH
-        self.K = REAL_GEMINI2_K.copy()
+        self.K = SIM_MUJOCO_K.copy()
         self.noise_scale = float(noise_scale)
         self.calib_pos_bias_m = (
             np.zeros(3, dtype=np.float64)

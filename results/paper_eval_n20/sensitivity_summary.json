@@ -1,0 +1,167 @@
+{
+  "tier_sensitivity": {
+    "S1_SmallErr": {
+      "Tight (3.0 / 7.0 px)": {
+        "t1_px": 3.0,
+        "t2_px": 7.0,
+        "success_pct": 100.0,
+        "n_ok": 10,
+        "n_total": 10,
+        "views": 3.7,
+        "xy_mm": 8.6,
+        "l1_deg": 284.0,
+        "modes": [
+          "mid_confirm",
+          "mid_confirm",
+          "mid_confirm",
+          "mid_confirm",
+          "fast_track",
+          "mid_confirm",
+          "mid_confirm",
+          "fast_track",
+          "self_calib+rse",
+          "mid_confirm+rse"
+        ]
+      },
+      "Nominal (4.5 / 10.0 px)": {
+        "t1_px": 4.5,
+        "t2_px": 10.0,
+        "success_pct": 100.0,
+        "n_ok": 10,
+        "n_total": 10,
+        "views": 2.7,
+        "xy_mm": 6.6,
+        "l1_deg": 240.0,
+        "modes": [
+          "fast_track",
+          "fast_track",
+          "fast_track",
+          "mid_confirm",
+          "fast_track",
+          "fast_track",
+          "fast_track",
+          "fast_track",
+          "self_calib+rse",
+          "fast_track"
+        ]
+      },
+      "Loose (6.0 / 13.0 px)": {
+        "t1_px": 6.0,
+        "t2_px": 13.0,
+        "success_pct": 100.0,
+        "n_ok": 10,
+        "n_total": 10,
+        "views": 2.6,
+        "xy_mm": 6.3,
+        "l1_deg": 236.0,
+        "modes": [
+          "fast_track",
+          "fast_track",
+          "fast_track",
+          "fast_track",
+          "fast_track",
+          "fast_track",
+          "fast_track",
+          "fast_track",
+          "self_calib+rse",
+          "fast_track"
+        ]
+      }
+    },
+    "S2_LargeErr": {
+      "Tight (3.0 / 7.0 px)": {
+        "t1_px": 3.0,
+        "t2_px": 7.0,
+        "success_pct": 100.0,
+        "n_ok": 10,
+        "n_total": 10,
+        "views": 7.5,
+        "xy_mm": 16.2,
+        "l1_deg": 511.0,
+        "modes": [
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse"
+        ]
+      },
+      "Nominal (4.5 / 10.0 px)": {
+        "t1_px": 4.5,
+        "t2_px": 10.0,
+        "success_pct": 100.0,
+        "n_ok": 10,
+        "n_total": 10,
+        "views": 7.5,
+        "xy_mm": 16.1,
+        "l1_deg": 509.0,
+        "modes": [
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse"
+        ]
+      },
+      "Loose (6.0 / 13.0 px)": {
+        "t1_px": 6.0,
+        "t2_px": 13.0,
+        "success_pct": 100.0,
+        "n_ok": 10,
+        "n_total": 10,
+        "views": 7.1,
+        "xy_mm": 15.3,
+        "l1_deg": 493.0,
+        "modes": [
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib",
+          "self_calib+rse",
+          "self_calib",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse",
+          "self_calib+rse"
+        ]
+      }
+    }
+  },
+  "rse_gain_sensitivity": {
+    "0.65": {
+      "gamma": 0.65,
+      "mean_err_k2_mm": 5.01,
+      "mean_err_k3_mm": 2.58,
+      "mean_err_k4_mm": 1.39,
+      "conv_rate_pct": 85.0,
+      "n_trajs": 20
+    },
+    "0.85": {
+      "gamma": 0.85,
+      "mean_err_k2_mm": 2.96,
+      "mean_err_k3_mm": 1.8,
+      "mean_err_k4_mm": 1.37,
+      "conv_rate_pct": 90.0,
+      "n_trajs": 20
+    },
+    "1.05": {
+      "gamma": 1.05,
+      "mean_err_k2_mm": 2.24,
+      "mean_err_k3_mm": 2.36,
+      "mean_err_k4_mm": 1.84,
+      "conv_rate_pct": 85.0,
+      "n_trajs": 20
+    }
+  },
+  "elapsed_s": 159.5
+}

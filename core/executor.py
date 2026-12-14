@@ -106,17 +106,32 @@ class DiscreteGatedExecutor(GraspExecutor):
         if self.backend.path_safe(q_start, q_h, allow_target=False):
             approach_qs = [q_h]
         else:
-            # 侧视视角直飞悬停可能擦碰障碍物 -> 自动走高空安全中转点再直降
+            # 侧视视角直飞悬停可能擦碰障碍物 -> 自动走高空安全中转点（先试正上方 +55mm，再试高位扫描过渡位）再直降
             q_high, _ = self._solve_vertical_4dof(
                 np.array([grip_xyz[0], grip_xyz[1], zh + 0.055]), used_yaw, q_start
             )
             if (
-                q_high is None
-                or not self.backend.path_safe(q_start, q_high, allow_target=False)
-                or not self.backend.path_safe(q_high, q_h, allow_target=False)
+                q_high is not None
+                and self.backend.path_safe(q_start, q_high, allow_target=False)
+                and self.backend.path_safe(q_high, q_h, allow_target=False)
             ):
-                return None
-            approach_qs = [q_high, q_h]
+                approach_qs = [q_high, q_h]
+            else:
+                q_scan = np.array([0.0, 25.0, -34.9, 0.0, 45.0, 0.0], dtype=float)
+                if (
+                    self.backend.path_safe(q_start, q_scan, allow_target=False)
+                    and q_high is not None
+                    and self.backend.path_safe(q_scan, q_high, allow_target=False)
+                    and self.backend.path_safe(q_high, q_h, allow_target=False)
+                ):
+                    approach_qs = [q_scan, q_high, q_h]
+                elif (
+                    self.backend.path_safe(q_start, q_scan, allow_target=False)
+                    and self.backend.path_safe(q_scan, q_h, allow_target=False)
+                ):
+                    approach_qs = [q_scan, q_h]
+                else:
+                    return None
 
         n_seg = max(2, int(math.ceil((zh - zg) / 0.012)))
         down_qs: list[np.ndarray] = []

@@ -9,6 +9,23 @@ venv/
 
 # Auto-generated local-path MuJoCo XMLs (rebuilt at runtime from local robot URDF/MJCF)
 sim/*.xml
+results/**/*.xml
+*.xml
+
+# Unpublished paper drafts, Overleaf bundles, handover docs, and large raw videos
+paper/
+/*.pdf
+*.docx
+*.zip
+*.mp4
+results/step2_hard_eval/figures_zh/
+results/v2_multi_object/
+results/v2_online_calib/
+results/paper_eval_n20/part_*.jsonl
+results/paper_eval_n20/*_part_*.jsonl
+results/paper_eval_n20/*_smoke*.jsonl
+results/paper_eval_n20/figures/
+results/paper_eval_n20/plots/
 
 # Runtime real-robot debug shots & transient artifacts
 results/real_eval/shots/

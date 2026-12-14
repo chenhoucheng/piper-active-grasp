@@ -148,8 +148,8 @@ class RealGemini2Sensor(RGBDSensor):
         if (h, w) not in ((expected_wh[1], expected_wh[0]), (self._cam.roi[3], self._cam.roi[2])):
             raise RuntimeError(f"相机实际画幅 {(w, h)} 与标定 {expected_wh} / roi={self._cam.roi} 不一致")
 
-    def _read_bgr_retry(self, retries: int = 4) -> np.ndarray:
-        """读取最新对齐帧；对强光/USB 偶发的单帧 skew 抖动自动重试跳过，避免误中断任务。"""
+    def _read_bgr_retry(self, retries: int = 12) -> np.ndarray:
+        """读取最新对齐帧；对强光/近距/USB 偶发的单帧重复或 skew 抖动自动重试跳过，避免误中断任务。"""
         last_exc: Exception | None = None
         for attempt in range(retries):
             try:
@@ -158,7 +158,7 @@ class RealGemini2Sensor(RGBDSensor):
                 msg = str(exc)
                 if ("不同步" in msg or "过期" in msg or "重复帧" in msg or "无效" in msg) and attempt < retries - 1:
                     last_exc = exc
-                    time.sleep(0.06)
+                    time.sleep(0.08)
                     continue
                 raise
         assert last_exc is not None
@@ -244,7 +244,9 @@ class RealRobotBackend(RobotBackend):
     def enable_and_prepare(self) -> None:
         if self.dry_run:
             return
-        self.arm.enable()
+        ok_en, _ = self.arm.is_enabled()
+        if not ok_en:
+            self.arm.enable()
         self._armed_enabled = True
         self._parked_zero = False
         self.arm.grip_open(70)
@@ -372,8 +374,8 @@ class RealRobotBackend(RobotBackend):
             time.sleep(0.4)
             self._holding_object = False
 
-    def go_zero(self) -> None:
-        """防坠落安全回零：从当前实际反馈角平滑折叠 -> 直立零位确认 -> 失能。"""
+    def go_zero(self, keep_enabled: bool = False) -> None:
+        """防坠落安全回零：从当前实际反馈角平滑折叠 -> 直立零位确认 -> 按需保持使能或失能。"""
         if self.dry_run or self._parked_zero:
             return
         try:
@@ -394,6 +396,10 @@ class RealRobotBackend(RobotBackend):
             q_chk = self.joints_deg()
             if float(np.max(np.abs(q_chk - ZERO_Q_DEG))) > 1.5:
                 raise RuntimeError(f"直立零位二次复核超差: {np.round(q_chk, 2).tolist()}，拒绝失能")
+            if keep_enabled:
+                self._parked_zero = True
+                print("[安全回零] 已独立确认到达直立零位 (0,0,0,0,0,0)，按要求保持零位使能待命。")
+                return
             self.arm.disable()
             self._armed_enabled = False
             self._parked_zero = True

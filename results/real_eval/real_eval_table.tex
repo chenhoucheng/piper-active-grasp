@@ -1,0 +1,34 @@
+\begin{table}[t]
+\centering
+\caption{Real-World Grasping Evaluation on AgileX Piper 6-DoF with Orbbec Gemini 2 and Open-Vocabulary YOLOE-11s-seg (6 Objects, Software \& Physical Perturbations, 62 Formal Trials).}
+\label{tab:real_world}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Condition / Target Object & Challenge / Protocol & Method & Success & Views & RSE Err (mm) & Time (s) \\
+\midrule
+Rubber Duck (HSV) & Accurate ($0^\circ$/0\,mm) & V2\_Ours & 4/4 (100\%) & 2.25 & -- & 29.0 \\
+Rubber Duck (YOLOE) & Open-Vocab ($0^\circ$/0\,mm) & V2\_Ours & 3/3 (100\%) & 3.33 & 0.72--1.21 & 35.5 \\
+Plastic Banana (YOLOE) & Asymmetric Multi-Yaw & V2\_Ours & 3/3 (100\%) & 6.33 & 1.01--1.19 & 43.4 \\
+Tennis Ball ($\varnothing 60$\,mm) & Tight Clearance (5\,mm/side) & V2\_Ours & 5/5 (100\%) & 2.40 & -- & 32.1 \\
+Glass Sphere ($\varnothing 30$\,mm) & Transparent (Depth Cov 0\%) & V2\_Ours & 3/4 (75.0\%) & 4.33 & 0.69--1.84 & 35.5 \\
+Clear Tube ($\varnothing 25{\times}135$\,mm) & Transparent Elongated (5.4:1) & V2\_Ours & 3/3 (100\%) & 2.00 & -- & 29.5 \\
+Steel Sphere ($\varnothing 23$\,mm) & Mirror Specular (False Depth) & V2\_Ours & 3/3 (100\%) & 4.00 & 0.65--1.52 & 40.7 \\
+Duck + $6^\circ$/18\,mm Drift & Final 5-Gate Blind Drift & V2\_Ours & 3/3 (100\%) & 6.00 & 0.57--1.28 & 50.4 \\
+Glass Sphere + $6^\circ$/18\,mm & Dual-Extreme (0\% Depth) & V2\_Ours & 5/5 (100\%) & 4.00 & 0.51--1.36 & 36.5 \\
+Steel Sphere + $6^\circ$/18\,mm & Dual-Extreme (Specular) & V2\_Ours & 5/6 (83.3\%) & 5.40 & 0.44--1.02 & 45.4 \\
+\midrule
+\multirow{2}{*}{Coherent $6^\circ$/18\,mm (35--42\,mm)} & Direct Real Comparison & B1\_SingleView & 1/5 (20.0\%) & 1.40 & -- & 27.4 \\
+ & Direct Real Comparison & \textbf{V2\_Ours} & \textbf{5/5 (100\%)} & 5.20 & \textbf{0.07--1.18} & 50.0 \\
+\midrule
+\multirow{2}{*}{Physical Bracket Tilt ($\sim 13^\circ$)} & Uncalibrated Tilt & B1\_SingleView & 1/3 (33.3\%) & 1.00 & -- & 23.9 \\
+ & Uncalibrated Tilt & \textbf{V2\_Ours} & \textbf{5/5 (100\%)} & 5.20 & \textbf{0.78--1.48} & 38.7 \\
+\midrule
+\multirow{2}{*}{Catastrophic Remount ($\sim 134^\circ$)} & Extreme Physical Twist & B1\_SingleView & 0/2 (0.0\%) & 1.00 & -- & 5.4 \\
+ & Global AX=XB + Dyn. RSE & \textbf{V2\_Ours} & \textbf{3/3 (100\%)} & 8.00 & \textbf{0.19--1.21} & 56.2 \\
+\midrule
+\textbf{Overall V2\_Ours} & \textbf{6 Objects + Drift + Physical} & \textbf{0\% Bad Update} & \textbf{50/52 (96.2\%)} & \textbf{4.43} & \textbf{0.91 (mean)} & \textbf{40.0} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
